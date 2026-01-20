@@ -7,29 +7,30 @@ import androidx.lifecycle.ViewModel
 import com.example.viikkoteht1.domain.*
 
 class TaskViewModel : ViewModel() {
-    var tasks by mutableStateOf(listOf<Task>())
+    private var _tasks by mutableStateOf(listOf<Task>())
+    val tasks: List<Task> get() = _tasks
 
     init {
-        tasks = mockTasks
+        _tasks = mockTasks
     }
 
     fun addTask(task: Task) {
-        tasks = addTask(tasks, task)
+        _tasks = addTask(_tasks, task)
     }
 
     fun toggleDone(id: Int) {
-        tasks = toggleDone(tasks, id)
+        _tasks = toggleDone(_tasks, id)
     }
 
     fun filterByDone(done: Boolean) {
-        tasks = filterByDone(tasks, done)
+        _tasks = filterByDone(_tasks, done)
     }
 
     fun sortByDueDate() {
-        tasks = sortByDueDate(tasks)
+        _tasks = sortByDueDate(tasks)
     }
 
     fun removeTask(id: Int) {
-        tasks = removeTask(tasks, id)
+        _tasks = removeTask(tasks, id)
     }
 }
