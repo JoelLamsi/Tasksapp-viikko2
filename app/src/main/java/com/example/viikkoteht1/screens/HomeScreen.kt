@@ -1,4 +1,4 @@
-package com.example.viikkoteht1.ui
+package com.example.viikkoteht1.screens
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
@@ -20,6 +20,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.ui.text.style.TextOverflow
 
 @Composable
 fun TaskTextField(
@@ -61,10 +62,26 @@ fun TaskRow(
             checked = task.done,
             onCheckedChange = { onToggleDone() })
 
+        Column(modifier = Modifier.weight(1f).padding(horizontal = 8.dp)) {
+            Text(
+                text = task.title,
+                style = MaterialTheme.typography.bodyLarge,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+
+            Text(text = task.description,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis)
+        }
+
         Text(
-            text = task.title,
-            modifier = Modifier.weight(1f),
-            style = MaterialTheme.typography.bodyLarge
+            text = task.dueDate.toString(),
+            style = MaterialTheme.typography.labelMedium,
+            modifier = Modifier.padding(horizontal = 4.dp),
+            color = MaterialTheme.colorScheme.secondary
         )
 
         IconButton(onClick = onDelete) {
@@ -85,7 +102,7 @@ fun HomeScreen(viewModel: TaskViewModel = viewModel()) {
     // Näkyvissä olevat tehtävät
     val visibleTasks = remember(tasklist, showingDoneTasks) {
         if (showingDoneTasks) {
-            filterByDone(tasklist, true)
+            tasklist.filter { it.done }
         } else {
             tasklist
         }
@@ -131,7 +148,7 @@ fun HomeScreen(viewModel: TaskViewModel = viewModel()) {
                 done = false,
                 dueDate = LocalDate.now().plusDays(30)
             )
-            viewModel.addTask(newTask)
+            viewModel.addTask(task = newTask)
         },
             modifier = Modifier.align(Alignment.End)) {
             Text("Add task")
@@ -140,7 +157,7 @@ fun HomeScreen(viewModel: TaskViewModel = viewModel()) {
         // Tehtävälistan esittäminen
         LazyColumn(modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(visibleTasks) { task ->
+            items(visibleTasks, key = { it.id }) { task ->
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp),
